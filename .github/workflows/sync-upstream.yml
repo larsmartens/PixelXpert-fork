@@ -18,7 +18,8 @@ jobs:
         with:
           fetch-depth: 0
           submodules: recursive
-          token: ${{ secrets.GITHUB_TOKEN }}
+          # canary only takes pull requests; the deploy key may push past that rule (merge and version commits).
+          ssh-key: ${{ secrets.CANARY_PUSH_KEY }}
 
       - name: Configure git
         run: |
