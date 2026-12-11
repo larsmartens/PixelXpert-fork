@@ -19,6 +19,8 @@ jobs:
       with:
         fetch-depth: 0
         submodules: recursive
+        # canary only takes pull requests; the deploy key may push past that rule (version commit).
+        ssh-key: ${{ secrets.CANARY_PUSH_KEY }}
 
     - name: JDK 17 Setup
       uses: actions/setup-java@v5
@@ -101,12 +103,9 @@ jobs:
         git push origin canary
 
     - name: Version Bump Commit
-      uses: github-actions-x/commit@v2.9
-      with:
-        github-token: ${{ secrets.GITHUB_TOKEN }}
-        push-branch: 'canary'
-        commit-message: 'Version update: Release'
-        force-add: 'true'
-        files: MagiskModBase/module.prop app/build.gradle.kts latestVersion.json CanaryChangelog.md latestCanary.json MagiskModuleUpdate_Xposed.json MagiskModuleUpdate_Full.json
-        name: GitHub
-        email: PixelXpert@siava.sh
+      run: |
+        git config user.name "GitHub"
+        git config user.email "PixelXpert@siava.sh"
+        git add -f MagiskModBase/module.prop app/build.gradle.kts latestVersion.json CanaryChangelog.md latestCanary.json MagiskModuleUpdate_Xposed.json MagiskModuleUpdate_Full.json
+        git diff --cached --quiet || git commit -m "Version update: Release"
+        git push origin HEAD:canary
