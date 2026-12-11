@@ -23,7 +23,7 @@ jobs:
         ssh-key: ${{ secrets.CANARY_PUSH_KEY }}
 
     - name: JDK 17 Setup
-      uses: actions/setup-java@v5
+      uses: actions/setup-java@v6
       with:
         java-version: '17'
         distribution: 'temurin'
